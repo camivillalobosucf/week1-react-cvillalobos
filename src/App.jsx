@@ -3,8 +3,8 @@ import './App.css'
 
 function App() {
   const [todos, setTodos] = useState(() => {
-    const savedTodos = localStorage.getItem('todos')
-    return savedTodos ? JSON.parse(savedTodos) : []
+    const saved = localStorage.getItem('todos')
+    return saved ? JSON.parse(saved) : []
   })
   const [inputValue, setInputValue] = useState('')
   const [filter, setFilter] = useState('all')
@@ -19,10 +19,9 @@ function App() {
 
     const newTodo = {
       id: Date.now(),
-      text: inputValue,
+      text: inputValue.trim(),
       completed: false
     }
-
     setTodos([...todos, newTodo])
     setInputValue('')
   }
@@ -37,21 +36,16 @@ function App() {
     setTodos(todos.filter(todo => todo.id !== id))
   }
 
-  const getFilteredTodos = () => {
-    switch (filter) {
-      case 'active':
-        return todos.filter(todo => !todo.completed)
-      case 'completed':
-        return todos.filter(todo => todo.completed)
-      default:
-        return todos
-    }
-  }
+  const filteredTodos = todos.filter(todo => {
+    if (filter === 'active') return !todo.completed
+    if (filter === 'completed') return todo.completed
+    return true
+  })
 
-  const filteredTodos = getFilteredTodos()
+  const remainingCount = todos.filter(todo => !todo.completed).length
 
   return (
-    <div className="app">
+    <div className="todo-app">
       <h1>Todo List</h1>
 
       <form onSubmit={addTodo} className="todo-form">
@@ -59,28 +53,28 @@ function App() {
           type="text"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
-          placeholder="Add a new todo..."
+          placeholder="Add a new task..."
           className="todo-input"
         />
-        <button type="submit" className="add-button">Add</button>
+        <button type="submit" className="add-btn">Add</button>
       </form>
 
       <div className="filter-buttons">
         <button
-          onClick={() => setFilter('all')}
           className={filter === 'all' ? 'active' : ''}
+          onClick={() => setFilter('all')}
         >
           All
         </button>
         <button
-          onClick={() => setFilter('active')}
           className={filter === 'active' ? 'active' : ''}
+          onClick={() => setFilter('active')}
         >
           Active
         </button>
         <button
-          onClick={() => setFilter('completed')}
           className={filter === 'completed' ? 'active' : ''}
+          onClick={() => setFilter('completed')}
         >
           Completed
         </button>
@@ -93,12 +87,11 @@ function App() {
               type="checkbox"
               checked={todo.completed}
               onChange={() => toggleComplete(todo.id)}
-              className="todo-checkbox"
             />
             <span className="todo-text">{todo.text}</span>
             <button
+              className="delete-btn"
               onClick={() => deleteTodo(todo.id)}
-              className="delete-button"
             >
               Delete
             </button>
@@ -106,8 +99,10 @@ function App() {
         ))}
       </ul>
 
-      {filteredTodos.length === 0 && (
-        <p className="empty-message">No todos to display</p>
+      {todos.length > 0 && (
+        <p className="todo-count">
+          {remainingCount} item{remainingCount !== 1 ? 's' : ''} remaining
+        </p>
       )}
     </div>
   )
